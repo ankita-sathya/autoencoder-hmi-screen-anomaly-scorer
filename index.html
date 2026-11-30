@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>autoencoder-hmi-screen-anomaly-scorer</title>
+    <style>
+        body {
+            background-color: #1e1e1e;
+            color: #d4d4d4;
+            font-family: monospace;
+            margin: 0;
+            padding: 20px;
+        }
+        textarea, pre {
+            background-color: #282828;
+            border: 1px solid #3e3e3e;
+            color: #d4d4d4;
+            padding: 10px;
+            width: 100%;
+            box-sizing: border-box;
+        }
+        button {
+            background-color: #555;
+            border: none;
+            color: #d4d4d4;
+            padding: 10px 20px;
+            text-align: center;
+            text-decoration: none;
+            display: inline-block;
+            font-size: 16px;
+            margin: 4px 2px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <h1>autoencoder-hmi-screen-anomaly-scorer</h1>
+    <textarea id="input" rows="10" cols="50">
+[1, 2, 3, 4, 5]
+[1, 2, 3, 4, 6]
+0.5
+    </textarea>
+    <button id="run">Run</button>
+    <pre id="output"></pre>
+
+    <script>
+        document.getElementById('run').addEventListener('click', runDemo);
+        window.onload = runDemo;
+
+        function runDemo() {
+            const input = document.getElementById('input').value;
+            const [original, reconstructed, threshold] = input.split('\n').map(line => JSON.parse(line));
+            const error = calculateReconstructionError(original, reconstructed);
+            const anomaly = detectAnomaly(error, threshold);
+            const score = scoreAnomaly(anomaly);
+            const output = {
+                original,
+                reconstructed,
+                error,
+                anomaly,
+                score
+            };
+            document.getElementById('output').textContent = JSON.stringify(output, null, 2);
+        }
+
+        function calculateReconstructionError(original, reconstructed) {
+            return original.reduce((acc, val, index) => acc + Math.pow(val - reconstructed[index], 2), 0);
+        }
+
+        function detectAnomaly(error, threshold) {
+            return error > threshold;
+        }
+
+        function scoreAnomaly(anomaly) {
+            return anomaly ? 1 : 0;
+        }
+    </script>
+</body>
+</html>
